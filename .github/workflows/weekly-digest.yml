@@ -65,7 +65,18 @@ jobs:
           echo "HTTP $status"
           echo "$body_out"
 
-          if [ "$status" != "200" ]; then
-            echo "::error::scheduled-emails endpoint returned HTTP $status"
+          # Only fail on auth/exception. HTTP 502 means "something tried to send
+          # and all attempts failed" — surface as a warning (visible in the run
+          # summary) but don't spam notifications every hour. Investigate via
+          # the email_sends table when convenient.
+          if [ "$status" = "401" ] || [ "$status" = "403" ]; then
+            echo "::error::scheduled-emails returned HTTP $status (auth failure — check CRON_SECRET)"
             exit 1
+          elif [ "$status" = "500" ]; then
+            echo "::error::scheduled-emails returned HTTP $status (server exception — check CF function logs)"
+            exit 1
+          elif [ "$status" = "502" ]; then
+            echo "::warning::scheduled-emails returned HTTP 502 — all send attempts failed. Check email_sends table."
+          elif [ "$status" != "200" ]; then
+            echo "::warning::scheduled-emails returned unexpected HTTP $status"
           fi
