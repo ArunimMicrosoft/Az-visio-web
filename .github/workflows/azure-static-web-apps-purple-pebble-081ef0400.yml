@@ -1,16 +1,21 @@
 name: Azure Static Web Apps CI/CD
 
+# Disabled: production traffic moved to Cloudflare Pages (cloudcanvas.co).
+# The old Azure SWA deployment at purple-pebble-081ef0400.4.azurestaticapps.net
+# is kept dormant but no longer gets auto-deployed on pushes. Re-enable by
+# uncommenting the push/pull_request triggers below if you ever need to
+# publish to Azure SWA again.
 on:
-  push:
-    branches:
-      - main
-      - master
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
-    branches:
-      - main
-      - master
   workflow_dispatch:
+  # push:
+  #   branches:
+  #     - main
+  #     - master
+  # pull_request:
+  #   types: [opened, synchronize, reopened, closed]
+  #   branches:
+  #     - main
+  #     - master
 
 env:
   NODE_VERSION: '20'
